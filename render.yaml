@@ -1,0 +1,35 @@
+# Render Blueprint for Sulit Web.
+# Why a Node Web Service (not static): the app uses Server Actions, middleware.ts,
+# and @supabase/ssr cookie sessions — it must run as a live Node server, so
+# `next start` (not `next export`) is required.
+#
+# Secrets are intentionally NOT stored here. Vars marked `sync: false` must be
+# pasted in the Render dashboard so no secret ever lands in git.
+services:
+  - type: web
+    name: sulit-web
+    runtime: node
+    plan: free
+    region: singapore # closest to PH users / Supabase
+    branch: main
+    healthCheckPath: /
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start # binds to Render's $PORT (next start respects it)
+    autoDeploy: true
+    envVars:
+      # Pin Node to match local toolchain (Next 14 supports 18/20/22).
+      - key: NODE_VERSION
+        value: "22.22.3"
+      # Browser-safe Supabase vars (anon). Required at build AND runtime because
+      # NEXT_PUBLIC_ vars are inlined into the client bundle during `next build`.
+      # Set the real values in the dashboard (sync: false keeps them out of git).
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      # Server-only secret. MUST NOT be NEXT_PUBLIC_ — must never reach the client.
+      - key: GROQ_API_KEY
+        sync: false
+      # Optional model override; defaults to llama-3.3-70b-versatile in app code.
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
