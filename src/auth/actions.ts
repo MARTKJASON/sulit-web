@@ -52,7 +52,9 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   });
   if (error) return { error: error.message };
 
-  return { error: null, notice: 'Check your email to confirm your account, then log in.' };
+  // Email confirmation is disabled in Supabase Auth settings, so the account is created
+  // and usable immediately — no confirmation email is sent. Surface a success notice.
+  return { error: null, notice: 'Your account has been created successfully. You can now log in.' };
 }
 
 export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
